@@ -38,7 +38,7 @@ cd e2e && npm test                           # 3 Playwright E2E, headless Chromi
 cd server && npm run smoke                   # OPTIONAL: one LIVE conversation (spends cents)
 ```
 
-Demo walkthrough: `../docs/demo-script.md`.
+Demo walkthrough: `../docs/demo-script.md`. Preparing to present it: `../docs/how-to-give-demo.md`.
 
 Try it:
 
