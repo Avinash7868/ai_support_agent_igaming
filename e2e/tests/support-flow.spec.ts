@@ -13,7 +13,9 @@ async function sendAsPersona(page: Page, personaId: string) {
   const input = page.getByTestId('chat-input');
   await expect(input).toBeEnabled();
   await expect(input).not.toHaveValue(''); // suggestion prefilled
+  const sent = await input.inputValue();
   await page.getByTestId('chat-send').click();
+  await expect(page.getByTestId('chat-messages')).toContainText(sent);
   await expect(page.getByTestId('awaiting-approval')).toBeVisible({ timeout: 15_000 });
 }
 

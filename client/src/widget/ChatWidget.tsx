@@ -46,7 +46,13 @@ export default function ChatWidget() {
     if (!conversationId) return;
     try {
       const view = await api.playerView(conversationId);
-      setMessages(view.messages);
+      // Keep optimistic messages (negative ids) until the server copy shows up.
+      setMessages((prev) => [
+        ...view.messages,
+        ...prev.filter(
+          (m) => m.id < 0 && !view.messages.some((v) => v.role === 'player' && v.content === m.content),
+        ),
+      ]);
       if (pendingDraftId && view.messages.some((m) => m.id === pendingDraftId)) {
         setPendingDraftId(null);
       }
@@ -61,19 +67,31 @@ export default function ChatWidget() {
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages.length, pendingDraftId]);
+  }, [messages.length, pendingDraftId, sending]);
 
   async function send() {
     const content = input.trim();
     if (!content || !conversationId || sending) return;
     setSending(true);
     setError(null);
+    setInput('');
+    // Show the player's message immediately; drafting a reply can take several seconds.
+    const tempId = -Date.now();
+    setMessages((prev) => [
+      ...prev,
+      { id: tempId, conversationId, role: 'player', content, isDraft: false, createdAt: new Date().toISOString() },
+    ]);
     try {
       const res = await api.sendMessage(conversationId, content);
-      setInput('');
-      setMessages((prev) => [...prev, res.playerMessage]);
+      setMessages((prev) =>
+        prev.some((m) => m.id === res.playerMessage.id)
+          ? prev.filter((m) => m.id !== tempId)
+          : prev.map((m) => (m.id === tempId ? res.playerMessage : m)),
+      );
       setPendingDraftId(res.draft.id);
     } catch {
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setInput(content);
       setError('Message failed to send. Try again.');
     } finally {
       setSending(false);
@@ -173,7 +191,7 @@ export default function ChatWidget() {
                   </div>
                 ),
               )}
-              {pendingDraftId && (
+              {(sending || pendingDraftId) && (
                 <div className="flex justify-start" data-testid="awaiting-approval">
                   <div className="px-4 py-2.5 rounded-xl rounded-bl-sm border border-dashed border-felt-line text-sm text-moss">
                     Support is reviewing a reply
