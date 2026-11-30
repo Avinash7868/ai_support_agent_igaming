@@ -13,7 +13,8 @@ harm. A person on the support team approves every reply before the player sees i
 
 ![A player asks where her withdrawal is. The agent drafts a reply from back-office data, support approves it, and the player receives it.](docs/media/demo.gif)
 
-https://github.com/user-attachments/assets/546f33a5-32c8-480a-af75-910be2d01ff3
+
+https://github.com/user-attachments/assets/2a6d6cc4-a0e3-4dc1-923b-49b2f5b02b1e
 
 ## What it does
 
