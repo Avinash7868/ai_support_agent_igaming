@@ -90,3 +90,8 @@ players and tests: [docs/getting-started.md](docs/getting-started.md).
 A working product demo on synthetic data. No real players or operator systems are
 involved. Next: a hosted demo, and integrations with helpdesks such as Zendesk and
 Intercom.
+
+## Contact
+
+Built by **Avinash Ojha**. For a live walkthrough or to discuss a pilot with your
+support team, reach me on [LinkedIn](https://www.linkedin.com/in/avinash-ojha-13aa12200).
