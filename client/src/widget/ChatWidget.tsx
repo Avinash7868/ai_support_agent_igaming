@@ -109,11 +109,11 @@ export default function ChatWidget() {
             </button>
           ))}
         </div>
-        <p className="text-xs text-dim mt-5 pt-4 border-t border-line leading-relaxed">
+        {/* <p className="text-xs text-dim mt-5 pt-4 border-t border-line leading-relaxed">
           Every AI reply is a draft until a person approves it. Open the{' '}
           <a href="#/staff" className="underline text-pine font-medium">staff console</a> in a
           second tab to review and send.
-        </p>
+        </p> */}
       </aside>
 
       {/* The casino floor — what the player sees. */}

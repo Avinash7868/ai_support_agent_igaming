@@ -43,7 +43,7 @@ export default function App() {
           <div className="min-w-0">
             <h1 className="font-bold text-bone leading-tight">Support Agent</h1>
             <p className="text-xs text-moss leading-tight truncate">
-              Every AI reply approved by a human — synthetic demo data
+              Every AI reply approved by a human 
             </p>
           </div>
         </div>
