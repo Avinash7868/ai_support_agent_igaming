@@ -27,8 +27,8 @@ https://github.com/user-attachments/assets/546f33a5-32c8-480a-af75-910be2d01ff3
   before the AI replies. Concerning conversations are flagged for the
   responsible-gambling team and handed to a person, and the reply offers support
   and safer-gambling tools, never promotions.
-- **Speaks the player's language.** Replies follow the language on the player's
-  account automatically.
+- **Speaks the player's language.** It replies in whatever language the player
+  writes in. The demo covers Dutch, Swedish, German and English.
 
 ## Built to be trusted
 
@@ -66,7 +66,7 @@ the operator's platform. Details: [docs/architecture.md](docs/architecture.md).
   Vite and Tailwind CSS
 - **AI:** Claude Opus 5.5 drafts replies with tool use; Claude Haiku 5.5 screens every
   message for risk
-- **Tested:** 24 API and agent tests, plus end-to-end tests that drive both screens in
+- **Tested:** 28 API and agent tests, plus end-to-end tests that drive both screens in
   headless Chromium
 - **Mock mode:** a deterministic agent that uses the same lookups and risk screen
   without calling the API. The full product runs offline at no cost, and every

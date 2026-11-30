@@ -103,9 +103,16 @@ results go back together in a single turn.
 
 ## Languages
 
-The agent replies in the player's account language, whatever language the
-message is written in. A Dutch player who writes in English gets a Dutch reply,
-which is what an operator's support team would do.
+The agent replies in the language of the player's latest message, as a human
+support agent would. When a message has no clear language ("ok", "?", a number),
+it continues in the language of the conversation, or falls back to the language
+on the player's account.
+
+In mock mode, replies are English templates whatever the input language, but
+intent detection and the risk screen recognise Dutch, German and Swedish as well
+as English, so the demo questions reach the right lookups. The keyword screen is
+also the live classifier's fallback, so those languages stay covered if the
+classifier call fails.
 
 ## Mock mode
 

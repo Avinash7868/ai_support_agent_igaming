@@ -56,6 +56,8 @@ Check which mode is running: `curl localhost:4000/api/health`.
 
 ## Demo players
 
+Each player's suggested question is pre-filled in their own language.
+
 | ID | Player | Language | What it shows |
 |---|---|---|---|
 | P-1001 | Emma de Vries | Dutch | €850 withdrawal blocked by a rejected address proof (cropped photo) |
@@ -66,7 +68,7 @@ Check which mode is running: `curl localhost:4000/api/health`.
 ## Tests
 
 ```bash
-cd server && npm run typecheck && npm test   # 22 API and agent tests
+cd server && npm run typecheck && npm test   # API and agent tests
 cd client && npm run build                   # type-check and production build
 cd e2e && npm install && npm test            # 3 end-to-end tests in headless Chromium
 ```
