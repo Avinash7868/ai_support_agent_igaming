@@ -26,6 +26,10 @@ export default defineConfig({
         AGENT_MODE: 'mock',
         DATABASE_URL: 'sqlite:data/e2e.sqlite',
         PORT: '4100',
+        // Never load secrets in E2E: dotenv reads a file that does not exist
+        // instead of server/.env, and the API key is blanked as a backstop.
+        DOTENV_CONFIG_PATH: '.env.none',
+        ANTHROPIC_API_KEY: '',
       },
       reuseExistingServer: false,
       timeout: 90_000,

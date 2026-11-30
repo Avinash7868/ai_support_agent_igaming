@@ -73,7 +73,9 @@ cd client && npm run build                   # type-check and production build
 cd e2e && npm install && npm test            # 3 end-to-end tests in headless Chromium
 ```
 
-Tests always run the agent in mock mode, so they never spend API credits. The
+Tests always run the agent in mock mode, so they never spend API credits. They
+also never read `server/.env`, so your API key is not loaded even into memory
+during a test run (a test checks this). The
 end-to-end suite starts its own API (port 4100) and its own SQLite database, so it
 never touches your demo data. Stop the dev UI first if it is running: the suite
 needs port 5173.

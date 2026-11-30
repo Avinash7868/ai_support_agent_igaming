@@ -67,7 +67,7 @@ the operator's platform. Details: [docs/architecture.md](docs/architecture.md).
   Vite and Tailwind CSS
 - **AI:** Claude Opus 5.5 drafts replies with tool use; Claude Haiku 5.5 screens every
   message for risk
-- **Tested:** 28 API and agent tests, plus end-to-end tests that drive both screens in
+- **Tested:** 30 API and agent tests, plus end-to-end tests that drive both screens in
   headless Chromium
 - **Mock mode:** a deterministic agent that uses the same lookups and risk screen
   without calling the API. The full product runs offline at no cost, and every
