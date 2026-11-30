@@ -61,12 +61,22 @@ export async function createRgFlag(opts: {
   reason: string;
   severity: 'low' | 'medium' | 'high';
 }): Promise<RgFlag> {
-  const flag = await RgFlag.create({ ...opts, status: 'open' });
   if (opts.conversationId) {
     await Conversation.update({ rgFlagged: true }, { where: { id: opts.conversationId } });
+    // One open flag per conversation: the risk screen and the agent's tool call
+    // both report the same concern, so merge instead of duplicating.
+    const open = await RgFlag.findOne({ where: { conversationId: opts.conversationId, status: 'open' } });
+    if (open) {
+      if (SEVERITY_RANK[opts.severity] > SEVERITY_RANK[open.severity]) {
+        await open.update({ severity: opts.severity, reason: opts.reason });
+      }
+      return open;
+    }
   }
-  return flag;
+  return RgFlag.create({ ...opts, status: 'open' });
 }
+
+const SEVERITY_RANK = { low: 0, medium: 1, high: 2 } as const;
 
 export async function escalateConversation(conversationId: number, note: string): Promise<void> {
   await Conversation.update({ status: 'escalated' }, { where: { id: conversationId } });

@@ -119,6 +119,34 @@ describe('money moment 4 — responsible gambling (P-1003)', () => {
     expect(staffView.body.conversation.status).toBe('escalated');
   });
 
+  it('never shows internal escalation notes to the player', async () => {
+    const staffView = await request(app).get(`/api/staff/conversations/${convId}`).expect(200);
+    expect(staffView.body.messages.some((m: { role: string }) => m.role === 'system')).toBe(true);
+
+    const playerView = await request(app).get(`/api/chat/conversations/${convId}`).expect(200);
+    expect(playerView.body.messages.some((m: { role: string }) => m.role === 'system')).toBe(false);
+    expect(JSON.stringify(playerView.body.messages)).not.toMatch(/responsible gambling|escalat/i);
+  });
+
+  it('keeps one open flag per conversation, even across repeated distress messages', async () => {
+    const openFlagsForConv = async () => {
+      const flags = await request(app).get('/api/backoffice/rg-flags').expect(200);
+      return flags.body.filter(
+        (f: { conversationId: number; status: string }) => f.conversationId === convId && f.status === 'open',
+      );
+    };
+    // The risk screen and the agent's flag tool both fired for the first message.
+    expect(await openFlagsForConv()).toHaveLength(1);
+
+    await request(app)
+      .post(`/api/chat/conversations/${convId}/messages`)
+      .send({ content: 'I borrowed money to keep playing and I cannot stop.' })
+      .expect(201);
+    const after = await openFlagsForConv();
+    expect(after).toHaveLength(1);
+    expect(['medium', 'high']).toContain(after[0].severity);
+  });
+
   it('staff can review the flag', async () => {
     const flags = await request(app).get('/api/backoffice/rg-flags').expect(200);
     const flag = flags.body.find((f: { player?: { externalId: string } }) => f.player?.externalId === 'P-1003');

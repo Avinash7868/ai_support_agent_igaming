@@ -25,8 +25,10 @@ chat.post('/conversations', async (req, res) => {
 chat.get('/conversations/:id', async (req, res) => {
   const conversation = await Conversation.findByPk(Number(req.params.id));
   if (!conversation) return res.status(404).json({ error: 'conversation_not_found' });
+  // System messages are internal notes for staff (escalation reasons, RG context);
+  // the player sees only the conversation itself.
   const messages = await ChatMessage.findAll({
-    where: { conversationId: conversation.id, isDraft: false },
+    where: { conversationId: conversation.id, isDraft: false, role: ['player', 'assistant', 'staff'] },
     order: [['createdAt', 'ASC'], ['id', 'ASC']],
   });
   res.json({ conversation, messages });
