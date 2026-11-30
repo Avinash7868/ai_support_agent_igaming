@@ -1,3 +1,9 @@
+
+
+
+
+
+
 # AI Support Agent for iGaming
 
 An AI support agent for online casinos and sportsbooks. It answers player questions
@@ -7,7 +13,7 @@ harm. A person on the support team approves every reply before the player sees i
 
 ![A player asks where her withdrawal is. The agent drafts a reply from back-office data, support approves it, and the player receives it.](docs/media/demo.gif)
 
-<!-- WALKTHROUGH-VIDEO -->
+https://github.com/user-attachments/assets/546f33a5-32c8-480a-af75-910be2d01ff3
 
 ## What it does
 
