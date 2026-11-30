@@ -1,77 +1,85 @@
-# AI Support Agent for iGaming Operators
+# AI Support Agent for iGaming
 
-Demo product: an AI support agent that plugs into a casino/sportsbook back office,
-answers withdrawal / KYC / bonus questions 24/7 in the player's language, hands off
-to staff when needed, and flags players showing signs of gambling harm.
+An AI support agent for online casinos and sportsbooks. It answers player questions
+about withdrawals, account verification and bonuses using live back-office data,
+replies in the player's own language, and flags players who show signs of gambling
+harm. A person on the support team approves every reply before the player sees it.
 
-**All data in this repo is synthetic.** No real players, no real operator systems.
+![A player asks where her withdrawal is. The agent drafts a reply from back-office data, support approves it, and the player receives it.](docs/media/demo.gif)
 
-## Structure
+<!-- WALKTHROUGH-VIDEO -->
 
-- `server/` — Express + Sequelize (SQLite by default, Postgres via `DATABASE_URL`).
-  Mock back-office API + the agent core (Claude Opus 5.5, player-scoped tools,
-  per-message RG classifier, draft mode). `AGENT_MODE=mock` = deterministic
-  pipeline, zero API spend (used by all tests).
-- `client/` — React (Vite + Tailwind): player chat widget (`/#/`) + staff dashboard (`/#/staff`).
-- `e2e/` — Playwright, headless Chromium, full-stack money-moment tests
-  (own port + SQLite DB + mock mode — never touches dev data, never spends tokens).
+## What it does
 
-## Quickstart
+- **Looks up the real answer.** "Where is my withdrawal?" gets the player's actual
+  withdrawal, its status and the reason it is on hold, not a generic FAQ reply.
+- **Tells players exactly what to fix.** When a verification document was rejected,
+  the reply names the document, explains why, and says what to upload instead.
+- **Explains bonus terms with real numbers.** Wagering progress, game restrictions
+  and expiry come straight from the player's bonus record.
+- **Protects players at risk.** Every message is screened for signs of gambling harm
+  before the AI replies. Concerning conversations are flagged for the
+  responsible-gambling team and handed to a person, and the reply offers support
+  and safer-gambling tools, never promotions.
+- **Speaks the player's language.** Replies follow the language on the player's
+  account automatically.
+
+## Built to be trusted
+
+| Concern | How it is handled |
+|---|---|
+| What if the AI makes something up? | It may only state facts that the back-office lookups returned in that conversation. With no data, it hands the conversation to a person instead of guessing. |
+| Could it reveal another player's data? | Lookups take no player ID. The server binds each conversation to one player, so the AI cannot ask for anyone else. |
+| Could it miss a vulnerable player? | The risk screen runs in code before the AI on every message, and the flag is created by code, so the model cannot skip it. |
+| Who controls what players receive? | Your team. Every reply is a draft until staff approve, edit or reject it. |
+
+## Screenshots
+
+| Player view: the chat on the operator's site | Staff console: drafts, approvals and risk flags |
+|---|---|
+| ![Player view with an approved reply about a delayed withdrawal](docs/media/player-view.png) | ![Staff console showing a flagged conversation and a care-first draft](docs/media/staff-console.png) |
+
+## How it works
+
+```mermaid
+flowchart LR
+    P["Player chat"] --> RG["Risk screen"] --> A["AI agent"]
+    A -- "lookups for this player only" --> B[("Back office")]
+    A --> D["Draft reply"] --> S["Staff approve"] --> P
+    RG -. "flag + hand-off" .-> T["Responsible-gambling team"]
+```
+
+The agent connects to the operator's back office through a small set of read-only
+lookups (withdrawals, verification documents, bonuses, recent activity). In this
+demo the back office is a mock API over synthetic data; in a real deployment it is
+the operator's platform. Details: [docs/architecture.md](docs/architecture.md).
+
+## Engineering
+
+- **TypeScript end to end:** Express and Sequelize (PostgreSQL or SQLite), React 19,
+  Vite and Tailwind CSS
+- **AI:** Claude Opus 5.5 drafts replies with tool use; Claude Haiku 5.5 screens every
+  message for risk
+- **Tested:** 24 API and agent tests, plus end-to-end tests that drive both screens in
+  headless Chromium
+- **Mock mode:** a deterministic agent that uses the same lookups and risk screen
+  without calling the API. The full product runs offline at no cost, and every
+  automated test uses it.
+- **Repeatable demo data:** a seeded synthetic casino with 50 players that rebuilds
+  identically every time
+
+## Run it locally
 
 ```bash
-cd server
-npm install
-cp .env.example .env   # add ANTHROPIC_API_KEY for live mode (else mock mode)
-npm run seed           # builds the synthetic casino world (deterministic — rerun to reset)
-npm run dev            # http://localhost:4000
-
-# second terminal:
-cd client && npm install && npm run dev   # http://localhost:5173
+cd server && npm install && cp .env.example .env && npm run seed && npm run dev
+cd client && npm install && npm run dev    # then open http://localhost:5173
 ```
 
-## Verification (run after every change)
+No API key is needed: without one the agent runs in mock mode. Setup options, demo
+players and tests: [docs/getting-started.md](docs/getting-started.md).
 
-```bash
-cd server && npm run typecheck && npm test   # 22 API/agent tests, mock mode
-cd client && npm run build                   # TS + Vite build
-cd e2e && npm test                           # 3 Playwright E2E, headless Chromium
-cd server && npm run smoke                   # OPTIONAL: one LIVE conversation (spends cents)
-```
+## Status
 
-Try it:
-
-```bash
-curl http://localhost:4000/api/health
-curl http://localhost:4000/api/backoffice/players/P-1001/withdrawals
-curl http://localhost:4000/api/backoffice/players/P-1001/kyc
-curl http://localhost:4000/api/backoffice/players/P-1002/bonuses
-curl http://localhost:4000/api/backoffice/players/P-1003/activity
-```
-
-## Pinned demo personas
-
-| ID | Persona | Demonstrates |
-|---|---|---|
-| P-1001 | Emma de Vries | Withdrawal stuck — address proof rejected (cropped photo) |
-| P-1002 | Liam Byrne | Welcome bonus, 35x wagering, 40% complete |
-| P-1003 | Sara Lindgren | At-risk pattern: rising deposits, 2–4 AM sessions, cancelled withdrawal, removed limit |
-| P-1004 | Jonas Weber | Healthy withdrawal in processing, ETA 24h |
-
-## Switching to Postgres
-
-Install Postgres, create a database, then in `server/.env`:
-
-```
-DATABASE_URL=postgres://postgres:postgres@localhost:5432/support_agent
-```
-
-Re-run `npm run seed`. Sequelize handles the dialect change.
-
-## Roadmap
-
-- ✅ Synthetic casino world + mock back-office API
-- ✅ Agent core: Claude + player-scoped tools + RG guardrails + draft mode
-- ✅ Player chat widget and staff console (draft approval, RG queue, metrics)
-- ✅ Scripted 5-minute demo, E2E coverage
-- ⏳ Hosted demo environment
-- Later: helpdesk integrations (Zendesk / Intercom), activity-pattern RG detection
+A working product demo on synthetic data. No real players or operator systems are
+involved. Next: a hosted demo, and integrations with helpdesks such as Zendesk and
+Intercom.
