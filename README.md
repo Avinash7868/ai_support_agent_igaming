@@ -38,8 +38,6 @@ cd e2e && npm test                           # 3 Playwright E2E, headless Chromi
 cd server && npm run smoke                   # OPTIONAL: one LIVE conversation (spends cents)
 ```
 
-Demo walkthrough: `../docs/demo-script.md`. Preparing to present it: `../docs/how-to-give-demo.md`.
-
 Try it:
 
 ```bash
@@ -71,6 +69,9 @@ Re-run `npm run seed`. Sequelize handles the dialect change.
 
 ## Roadmap
 
-See `../docs/demo-plan.md`. Phases: 1 synthetic world ✅ → 2 agent core (Claude +
-tool use + RG guardrails) → 3 player chat widget → 4 staff dashboard (draft mode,
-RG queue, metrics) → 5 polish + scripted 5-minute demo.
+- ✅ Synthetic casino world + mock back-office API
+- ✅ Agent core: Claude + player-scoped tools + RG guardrails + draft mode
+- ✅ Player chat widget and staff console (draft approval, RG queue, metrics)
+- ✅ Scripted 5-minute demo, E2E coverage
+- ⏳ Hosted demo environment
+- Later: helpdesk integrations (Zendesk / Intercom), activity-pattern RG detection
