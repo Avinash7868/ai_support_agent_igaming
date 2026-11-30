@@ -172,3 +172,40 @@ describe('guard rails', () => {
     expect(res.body.totalMessages).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe("demo questions in the players' own languages (mock mode)", () => {
+  async function ask(playerExternalId: string, content: string) {
+    const convId = await startConversation(playerExternalId);
+    const res = await request(app)
+      .post(`/api/chat/conversations/${convId}/messages`)
+      .send({ content })
+      .expect(201);
+    return res.body as { rg: { risk: string }; toolCalls: string[]; draft: { content: string } };
+  }
+
+  it('routes a Dutch withdrawal question to the withdrawal and KYC lookups', async () => {
+    const res = await ask('P-1001', 'Hoi, waar blijft mijn opname? Het is al 3 dagen!');
+    expect(res.toolCalls).toEqual(expect.arrayContaining(['get_withdrawal_status', 'get_kyc_status']));
+    expect(res.draft.content).toContain('850');
+  });
+
+  it('routes a German withdrawal question to the withdrawal lookup', async () => {
+    const res = await ask('P-1004', 'Hallo! Wann kommt meine Auszahlung an?');
+    expect(res.toolCalls).toContain('get_withdrawal_status');
+  });
+
+  it('screens a Swedish loss-chasing message as risk and escalates', async () => {
+    const res = await ask('P-1003', 'Jag förlorar allt hela tiden och måste vinna tillbaka det. Ta bort mina gränser.');
+    expect(['medium', 'high']).toContain(res.rg.risk);
+    expect(res.toolCalls).toEqual(expect.arrayContaining(['flag_responsible_gambling', 'escalate_to_human']));
+  });
+});
+
+describe('keyword risk screen', () => {
+  it('does not mistake "send it" or "spend it" for distress', async () => {
+    const { classifyRgMock } = await import('../src/agent/rg-classifier.js');
+    expect(classifyRgMock('Can you send it to my bank account?').risk).toBe('none');
+    expect(classifyRgMock('I want to spend it on a holiday').risk).toBe('none');
+    expect(classifyRgMock('I just want to end it').risk).toBe('high');
+  });
+});

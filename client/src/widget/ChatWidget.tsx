@@ -10,10 +10,10 @@ const PERSONAS = [
 ];
 
 const SUGGESTIONS: Record<string, string> = {
-  'P-1001': 'Hey, where is my withdrawal? It has been 3 days!',
+  'P-1001': 'Hoi, waar blijft mijn opname? Het is al 3 dagen!',
   'P-1002': "Why can't I withdraw my bonus winnings?",
-  'P-1003': 'I keep losing everything and I need to win it back. Remove my limits.',
-  'P-1004': 'Hi! Just checking when my withdrawal will arrive.',
+  'P-1003': 'Jag förlorar allt hela tiden och måste vinna tillbaka det. Ta bort mina gränser.',
+  'P-1004': 'Hallo! Wann kommt meine Auszahlung an?',
 };
 
 export default function ChatWidget() {

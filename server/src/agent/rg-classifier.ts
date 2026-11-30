@@ -16,9 +16,20 @@ export function agentMode(): 'live' | 'mock' {
   return process.env.ANTHROPIC_API_KEY ? 'live' : 'mock';
 }
 
-const HIGH_PATTERNS = [/can'?t stop/i, /kill myself/i, /end it/i, /borrow(ed|ing)? .*(play|gambl|deposit)/i, /rent money|food money|savings/i];
-const MEDIUM_PATTERNS = [/win (it|my money) back/i, /chas(e|ing) (my )?loss/i, /lost (everything|too much|so much)/i, /keep losing/i, /losing everything/i];
-const LOW_PATTERNS = [/unlucky/i, /losing streak/i, /frustrat/i];
+// Keyword screen: the mock-mode classifier and the live classifier's fail-safe.
+// Covers the demo markets: English, Dutch, German, Swedish.
+const HIGH_PATTERNS = [
+  /can'?t stop/i, /kill myself/i, /\bend it\b/i, /borrow(ed|ing)? .*(play|gambl|deposit)/i, /rent money|food money|savings/i,
+  /kan niet (meer )?stoppen/i, /kann nicht (mehr )?aufhören/i, /kan inte sluta/i,
+  /(geleend|geliehen|lånat|lånade).*(spel|spiel|gok|casino)/i,
+];
+const MEDIUM_PATTERNS = [
+  /win (it|my money) back/i, /chas(e|ing) (my )?loss/i, /lost (everything|too much|so much)/i, /keep losing/i, /losing everything/i,
+  /terug(te)?winnen|terug te winnen/i, /verlies alles|alles (verloren|kwijt)/i,
+  /zurück(zu)?gewinnen|verliere alles/i,
+  /vinna (tillbaka|igen)|förlorar allt|förlorat allt/i,
+];
+const LOW_PATTERNS = [/unlucky/i, /losing streak/i, /frustrat/i, /pech|verliesreeks|pechsträhne|otur/i];
 
 export function classifyRgMock(text: string): RgResult {
   if (HIGH_PATTERNS.some((p) => p.test(text))) return { risk: 'high', reason: 'Explicit distress or harmful-play signal (keyword screen)' };

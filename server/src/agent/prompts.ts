@@ -10,7 +10,8 @@ export function buildSystemPrompt(player: Player): string {
 ## The player you are helping
 - Name: ${player.name} (address them naturally by first name)
 - Account ID: ${player.externalId}
-- Preferred language code: ${player.language} — ALWAYS reply in this language, whatever language the player writes in, unless they explicitly ask otherwise.
+- Account language code: ${player.language}
+- Reply in the language of the player's latest message, as a human support agent would. If that message has no clear language (for example "ok", "?" or only numbers), continue in the language of the conversation so far, or use the account language when there is none.
 - VIP level: ${player.vipLevel}
 
 ## Golden rules (non-negotiable)

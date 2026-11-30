@@ -163,7 +163,8 @@ async function runMockAgent(opts: {
 
   // Bonus questions are checked BEFORE withdrawals: "why can't I withdraw my bonus
   // winnings?" is a wagering question, not a payout-status question.
-  if (/bonus|wager|free spin|promotion/.test(text)) {
+  // Keywords cover the demo markets: English, Dutch, German, Swedish.
+  if (/bonus|wager|free spin|promotion|inzetvereiste|umsatz|omsättningskrav/.test(text)) {
     const bonuses = await call('get_bonus_status');
     const active = Array.isArray(bonuses) ? bonuses.find((b: { status: string }) => b.status === 'active') : null;
     if (!active) {
@@ -175,7 +176,7 @@ async function runMockAgent(opts: {
     };
   }
 
-  if (/withdraw|payout|cash\s*out|my money/.test(text)) {
+  if (/withdraw|payout|cash\s*out|my money|opname|uitbetal|auszahlung|uttag|utbetalning/.test(text)) {
     const withdrawals = await call('get_withdrawal_status');
     const w = Array.isArray(withdrawals) ? withdrawals[0] : null;
     if (!w) {
@@ -197,7 +198,7 @@ async function runMockAgent(opts: {
     };
   }
 
-  if (/verif|kyc|document|identity|id proof|address/.test(text)) {
+  if (/verif|kyc|document|dokument|identity|identiteit|ausweis|id proof|adres/.test(text)) {
     const kyc = await call('get_kyc_status');
     if (kyc.verified) {
       return { reply: `Good news, ${first} — your account is fully verified. Nothing more needed from you.`, toolCalls, effects, mode: 'mock' };
@@ -213,7 +214,7 @@ async function runMockAgent(opts: {
     };
   }
 
-  if (/human|real person|agent|somebody|someone/.test(text)) {
+  if (/human|real person|agent|somebody|someone|medewerker|mitarbeiter|mensch|människa/.test(text)) {
     await call('escalate_to_human', { reason: 'Player asked for a human' });
     return { reply: `Of course, ${first} — I'm connecting you with a colleague now. They'll have the full context of this chat.`, toolCalls, effects, mode: 'mock' };
   }
